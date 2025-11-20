@@ -1,0 +1,45 @@
+QUICK START GUIDE
+=================
+
+Step 1: Test your setup
+-----------------------
+Run: python test_setup.py
+
+Step 2: Install missing packages
+---------------------------------
+If any packages are missing, run:
+pip install Flask flask-cors textblob
+
+Step 3: Download TextBlob data
+-------------------------------
+python -m textblob.download_corpora
+
+Step 4: Start the Flask server
+-------------------------------
+python app.py
+
+You should see:
+ * Running on http://127.0.0.1:5000
+
+Step 5: Open the frontend
+--------------------------
+Open Frontend\b.html in your web browser
+
+TROUBLESHOOTING
+===============
+
+Error: "ModuleNotFoundError"
+→ Install the missing package with pip
+
+Error: "Address already in use"
+→ Another program is using port 5000
+→ Change port in app.py: app.run(debug=True, port=5001)
+→ Update b.html: fetch('http://127.0.0.1:5001/analyze'
+
+Error: "CORS error" in browser
+→ Make sure Flask server is running
+→ Check browser console (F12) for details
+
+Error: "Connection refused"
+→ Flask server is not running
+→ Start it with: python app.py

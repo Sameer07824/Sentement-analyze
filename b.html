@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentiment Analysis Tool</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<body>
+    <div class="theme-toggle">
+        <input type="checkbox" id="theme-switch" class="theme-switch">
+        <label for="theme-switch" class="theme-switch-label">
+            <i class="fas fa-moon"></i>
+            <i class="fas fa-sun"></i>
+            <span class="ball"></span>
+        </label>
+    </div>
+
+    <div class="container">
+        <header class="app-header">
+            <div class="logo">
+                <div class="logo-icon"><i class="fas fa-chart-line"></i></div>
+                <h1>Sentiment Analysis Tool</h1>
+            </div>
+            <p class="tagline">Analyze emotions in text and tweets</p>
+        </header>
+
+        <main class="card-container">
+            <!-- Input Card -->
+            <section class="card input-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-keyboard"></i> Input</h2>
+                </div>
+                <div class="card-body">
+                    <div class="input-type-selector">
+                        <input type="radio" id="text-input" name="input-type" checked>
+                        <label for="text-input">Text</label>
+                        <input type="radio" id="twitter-input" name="input-type">
+                        <label for="twitter-input">Twitter</label>
+                        <input type="radio" id="amazon-input" name="input-type">
+                        <label for="amazon-input">Amazon</label>
+                        <input type="radio" id="flipkart-input" name="input-type">
+                        <label for="flipkart-input">Flipkart</label>
+                    </div>
+                    
+                    <div class="input-field">
+                        <div class="input-field-text" id="text-input-field">
+                            <!-- ✅ id changed to inputText -->
+                            <textarea id="inputText" placeholder="Enter text to analyze..."></textarea>
+                        </div>
+                        <div class="input-field-url" id="twitter-input-field" style="display: none;">
+                            <input type="url" id="analysis-input-twitter" placeholder="Enter Twitter URL..." class="url-input">
+                        </div>
+                        <div class="input-field-url" id="amazon-input-field" style="display: none;">
+                            <input type="url" id="analysis-input-amazon" placeholder="Enter Amazon product URL..." class="url-input">
+                        </div>
+                        <div class="input-field-url" id="flipkart-input-field" style="display: none;">
+                            <input type="url" id="analysis-input-flipkart" placeholder="Enter Flipkart product URL..." class="url-input">
+                        </div>
+                    </div>
+                    
+                    <!-- ✅ onclick added -->
+                    <button class="pulse-button" onclick="analyzeText()">
+                        <span>Analyze</span>
+                        <div class="pulse-effect"></div>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Results Card -->
+            <section class="card results-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-chart-pie"></i> Results</h2>
+                </div>
+                <div class="card-body">
+                    <div class="results-container">
+                        <!-- ✅ result div added -->
+                        <div id="result"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <div class="footer-content">
+                <p>Sentiment analysis powered by advanced algorithms</p>
+                <div class="footer-links">
+                    <a href="#" class="footer-link">About</a>
+                    <a href="#" class="footer-link">Privacy</a>
+                    <a href="#" class="footer-link">Terms</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <style>
+        @keyframes bounceIn {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .result-animated {
+            animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        .emoji-icon {
+            font-size: 4rem;
+            animation: float 2s ease-in-out infinite;
+            display: inline-block;
+            margin: 20px 0;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.8s ease;
+        }
+        
+        .sentiment-positive { 
+            color: #4CAF50; 
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(76, 175, 80, 0.3);
+        }
+        .sentiment-negative { 
+            color: #f44336; 
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(244, 67, 54, 0.3);
+        }
+        .sentiment-neutral { 
+            color: #FF9800; 
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(255, 152, 0, 0.3);
+        }
+        
+        .score-badge {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 1.2rem;
+            margin-top: 10px;
+            animation: pulse 2s infinite;
+        }
+    </style>
+
+    <script>
+        // Toggle input fields based on radio selection
+        const radioButtons = document.querySelectorAll('.input-type-selector input[type="radio"]');
+        const inputFields = {
+            'text-input': document.getElementById('text-input-field'),
+            'twitter-input': document.getElementById('twitter-input-field'),
+            'amazon-input': document.getElementById('amazon-input-field'),
+            'flipkart-input': document.getElementById('flipkart-input-field')
+        };
+
+        radioButtons.forEach(radio => {
+            radio.addEventListener('change', function() {
+                Object.values(inputFields).forEach(field => field.style.display = 'none');
+                const selectedField = inputFields[this.id];
+                if (selectedField) selectedField.style.display = 'block';
+            });
+        });
+
+        // ✅ Sentiment analysis call with unique animation
+        async function analyzeText() {
+          const selectedInput = document.querySelector('input[name="input-type"]:checked').id;
+          let text = '';
+          let url = '';
+          let source = 'text';
+          
+          if (selectedInput === 'text-input') {
+            text = document.querySelector('#inputText').value.trim();
+          } else if (selectedInput === 'flipkart-input') {
+            url = document.querySelector('#analysis-input-flipkart').value.trim();
+            source = 'flipkart';
+          } else if (selectedInput === 'twitter-input') {
+            url = document.querySelector('#analysis-input-twitter').value.trim();
+            source = 'twitter';
+          } else if (selectedInput === 'amazon-input') {
+            url = document.querySelector('#analysis-input-amazon').value.trim();
+            source = 'amazon';
+          }
+          
+          if (!text && !url) {
+            alert('Please enter text or URL to analyze.');
+            return;
+          }
+
+          const resultDiv = document.querySelector('#result');
+          resultDiv.innerHTML = '<i class="fas fa-spinner fa-spin" style="font-size: 2rem;"></i><br>Analyzing...';
+
+          try {
+            const response = await fetch('http://127.0.0.1:5000/analyze', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ text: text, url: url, source: source })
+            });
+
+            if (!response.ok) {
+              const error = await response.json();
+              resultDiv.className = 'result-animated';
+              resultDiv.innerHTML = `
+                <div style="color: #f44336; padding: 20px;">
+                  <i class="fas fa-exclamation-circle" style="font-size: 3rem;"></i>
+                  <h3>Error</h3>
+                  <p>${error.error || 'Failed to analyze'}</p>
+                </div>
+              `;
+              return;
+            }
+
+            const result = await response.json();
+            const sentiment = result.sentiment.toLowerCase();
+            const sentimentClass = `sentiment-${sentiment}`;
+            const resultSource = result.source || source;
+            
+            const emojiMap = {
+              'positive': '😊',
+              'negative': '😞',
+              'neutral': '😐'
+            };
+            
+            const colorMap = {
+              'positive': '#4CAF50',
+              'negative': '#f44336',
+              'neutral': '#FF9800'
+            };
+            
+            let displayText;
+            if (resultSource === 'flipkart' || resultSource === 'amazon') {
+              displayText = sentiment === 'positive' ? 'Good Product' : sentiment === 'negative' ? 'Bad Product' : 'Average Product';
+            } else if (resultSource === 'twitter') {
+              displayText = sentiment === 'positive' ? 'Positive Tweet' : sentiment === 'negative' ? 'Negative Tweet' : 'Neutral Tweet';
+            } else {
+              displayText = result.sentiment;
+            }
+            
+            const percentage = ((result.polarity + 1) / 2 * 100).toFixed(0);
+            
+            resultDiv.className = 'result-animated';
+            resultDiv.innerHTML = `
+              <div class="emoji-icon">${emojiMap[sentiment]}</div>
+              <h2 class="${sentimentClass}" style="margin: 10px 0;">${displayText}</h2>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: ${percentage}%; background: ${colorMap[sentiment]};"></div>
+              </div>
+              <div class="score-badge" style="background: ${colorMap[sentiment]}20; color: ${colorMap[sentiment]};">
+                Score: ${result.polarity.toFixed(2)}
+              </div>
+            `;
+          } catch (err) {
+            resultDiv.className = 'result-animated';
+            resultDiv.innerHTML = `
+              <div style="color: #f44336; padding: 20px;">
+                <i class="fas fa-exclamation-triangle" style="font-size: 3rem;"></i>
+                <h3>Connection Error</h3>
+                <p>Make sure Flask server is running on port 5000</p>
+                <small>${err.message}</small>
+              </div>
+            `;
+          }
+        }
+    </script>
+</body>
+</html>
